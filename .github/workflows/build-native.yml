@@ -1,0 +1,54 @@
+name: Build native server (Windows exe + Linux ELF)
+
+# 把 lychee-arena-server.jar 编成防反编译的原生二进制：
+#   - Windows: lychee-arena-server.exe (PE)
+#   - Linux:   lychee-arena-server     (ELF)
+# jar 内已嵌 native-image 配置，所以每个平台只需一行 native-image。
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up GraalVM (JDK 21, native-image)
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '21'
+          distribution: 'graalvm-community'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          native-image-job-reports: 'true'
+      - name: Build native exe
+        run: native-image -jar lychee-arena-server.jar -o lychee-arena-server
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: lychee-arena-server-windows-x64
+          path: lychee-arena-server.exe
+          if-no-files-found: error
+      - name: Smoke test (--help)
+        run: .\lychee-arena-server.exe --help
+
+  linux-elf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up GraalVM (JDK 21, native-image)
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '21'
+          distribution: 'graalvm-community'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          native-image-job-reports: 'true'
+      - name: Build native binary
+        run: native-image -jar lychee-arena-server.jar -o lychee-arena-server
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: lychee-arena-server-linux-x64
+          path: lychee-arena-server
+          if-no-files-found: error
+      - name: Smoke test (--help)
+        run: ./lychee-arena-server --help
