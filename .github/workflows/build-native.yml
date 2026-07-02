@@ -21,7 +21,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           native-image-job-reports: 'true'
       - name: Build native exe
-        run: native-image -jar lychee-arena-server.jar -o lychee-arena-server
+        run: native-image -march=compatibility -jar lychee-arena-server.jar -o lychee-arena-server
       - name: Upload exe
         uses: actions/upload-artifact@v4
         with:
@@ -43,7 +43,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           native-image-job-reports: 'true'
       - name: Build native binary
-        run: native-image -jar lychee-arena-server.jar -o lychee-arena-server
+        run: native-image -march=compatibility -jar lychee-arena-server.jar -o lychee-arena-server
       - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
